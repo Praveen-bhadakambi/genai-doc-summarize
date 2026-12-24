@@ -1,0 +1,11 @@
+# GenAI Document Summarization Pipeline - Assessment Submission
+
+## Approach
+
+This submission designs a serverless Document Summarization Pipeline on AWS, using S3 for storage, Lambda for processing, Amazon Bedrock (Claude) for AI inference, and Step Functions for orchestration, with DynamoDB tracking job status. The architecture favors asynchronous/batch processing over real-time synchronous calls, since document summarization does not require sub-second responses, and this choice reduces cost while improving resilience to transient failures. Full reasoning for each service choice, the data flow, model selection, and cost/performance trade-offs is documented in `architecture.md`.
+
+For the implementation task, I chose **Option A: Document Processing**. The `main.py` file reads a plain text document from a file path, estimates its token count using a character-based heuristic (characters / 4), and splits the document into chunks only if it exceeds a 5,000-token threshold, preferring to split on paragraph boundaries to preserve semantic coherence. It returns structured metadata (chunk count, character count, estimated tokens) alongside the chunks themselves, and handles edge cases such as missing files and empty documents with explicit error handling. I chose this option over prompt engineering or retry logic because it is the most self-contained and verifiable within the time constraint, and because document chunking is a foundational step that the other two components (prompt construction, API calls) would depend on in a full implementation.
+
+## Assumptions and Limitations
+
+The token estimation uses an approximation (characters / 4) rather than a real tokenizer, since adding a tokenizer dependency was out of scope for the time available - a production implementation would use the model provider's actual tokenizer for accuracy. The chunking logic was tested against a short sample document that did not exceed the token threshold, so the single-pass path is verified but the multi-chunk splitting path has not been exercised end-to-end with a real long document.
